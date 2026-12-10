@@ -27,20 +27,19 @@ class postTable {
     func getMinMemType1() -> UInt32 { return self.minMemType1 }
     func getMaxMemType1() -> UInt32 { return self.maxMemType1 }
 
-    init(rawData: Data) {
-        let FontHeader: FontHeader = FontHeader(rawData: rawData)
-        postTableOffset = FontHeader.findTableOffset(forTag: "post")
+    init(rawData: Data, fontHeader: FontHeader) {
+        postTableOffset = fontHeader.findTableOffset(forTag: "post")
         let fileIO: FileIO = FileIO()
-        self.formatInt32 = fileIO.getInt32(rawData: rawData, at: postTableOffset) // 01 - 04
+        self.formatInt32 = fileIO.getInt32(rawData: rawData, at: postTableOffset)
         self.format = Double(self.formatInt32) / 65536.0
-        self.italicAngleInt32 = fileIO.getInt32(rawData: rawData, at: postTableOffset + 4) // 04 - 08
+        self.italicAngleInt32 = fileIO.getInt32(rawData: rawData, at: postTableOffset + 4)
         self.italicAngle = abs(Double(self.italicAngleInt32) / 65536.0)
-        self.underlinePosition = fileIO.getInt16(rawData: rawData, at: postTableOffset + 8) // 08 - 10
-        self.underlineThickness = fileIO.getInt16(rawData: rawData, at: postTableOffset + 10) // 10 - 12
-        self.isFixedPitch = fileIO.getUInt32(rawData: rawData, at: postTableOffset + 12) // 12 - 16
-        self.minMemType42 = fileIO.getUInt32(rawData: rawData, at: postTableOffset + 16) // 16 - 20
-        self.maxMemType42 = fileIO.getUInt32(rawData: rawData, at: postTableOffset + 20) // 20 - 24
-        self.minMemType1 = fileIO.getUInt32(rawData: rawData, at: postTableOffset + 24) // 24 - 28
-        self.maxMemType1 = fileIO.getUInt32(rawData: rawData, at: postTableOffset + 28) // 28 - 32
+        self.underlinePosition = fileIO.getInt16(rawData: rawData, at: postTableOffset + 8)
+        self.underlineThickness = fileIO.getInt16(rawData: rawData, at: postTableOffset + 10)
+        self.isFixedPitch = fileIO.getUInt32(rawData: rawData, at: postTableOffset + 12)
+        self.minMemType42 = fileIO.getUInt32(rawData: rawData, at: postTableOffset + 16)
+        self.maxMemType42 = fileIO.getUInt32(rawData: rawData, at: postTableOffset + 20)
+        self.minMemType1 = fileIO.getUInt32(rawData: rawData, at: postTableOffset + 24)
+        self.maxMemType1 = fileIO.getUInt32(rawData: rawData, at: postTableOffset + 28)
     }
 }

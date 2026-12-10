@@ -23,17 +23,26 @@ class FontHeader {
     func getLength(id i: Int) -> UInt32 { return self.length[i] }
     func getEndOfHeaderLocation() -> UInt32 { return self.endOfHeaderLocation }
 
-    func findTableOffset(forTag tableTag: String) -> UInt32 {
+    func findTableIndex(forTag tableTag: String) -> Int? {
         var tagValue: UInt32 = 0
         for character: String.UTF8View.Element in tableTag.utf8 {
             tagValue = (tagValue << 8) | UInt32(character)
         }
-        for i: UInt16 in 0..<self.numTables {
-            if self.tag[Int(i)] == tagValue {
-                return self.offset[Int(i)]
-            }
-        }
-        return 0
+        return self.tag.firstIndex(of: tagValue)
+    }
+
+    func hasTable(forTag tableTag: String) -> Bool {
+        return findTableIndex(forTag: tableTag) != nil
+    }
+
+    func findTableOffset(forTag tableTag: String) -> UInt32 {
+        guard let index: Int = findTableIndex(forTag: tableTag) else { return 0 }
+        return self.offset[index]
+    }
+
+    func findTableLength(forTag tableTag: String) -> UInt32 {
+        guard let index: Int = findTableIndex(forTag: tableTag) else { return 0 }
+        return self.length[index]
     }
 
     init(rawData: Data) {
@@ -48,9 +57,10 @@ class FontHeader {
         self.offset = []
         self.length = []
         self.endOfHeaderLocation = 0
-        // Get the table data.
+
         for i: UInt16 in 0..<self.numTables {
             let tagIndex: Int = 12 + Int(i) * 16
+            guard tagIndex + 16 <= rawData.count else { break }
             self.tag.append(fileIO.getUInt32(rawData: rawData, at: UInt32(tagIndex)))
             self.checkSum.append(fileIO.getUInt32(rawData: rawData, at: UInt32(tagIndex + 4)))
             self.offset.append(fileIO.getUInt32(rawData: rawData, at: UInt32(tagIndex + 8)))

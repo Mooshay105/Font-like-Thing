@@ -1,3 +1,3 @@
-#/bin/bash
+#!/bin/bash
 clear
-swift run
+swift run font-like-thing render JetBrainsMono-Bold.ttf "Hello, World!" --output hello.svg

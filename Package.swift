@@ -1,14 +1,22 @@
 // swift-tools-version: 5.10
-// The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
 
 let package: Package = Package(
     name: "Font-like Thing",
+    products: [
+        .library(name: "FontLikeThing", targets: ["FontLikeThing"]),
+        .executable(name: "font-like-thing", targets: ["font-like-thing"]),
+    ],
     targets: [
-        // Targets are the basic building blocks of a package, defining a module or a test suite.
-        // Targets can depend on other targets in this package and products from dependencies.
+        .target(name: "FontLikeThing"),
         .executableTarget(
-            name: "Font-like Thing"),
+            name: "font-like-thing",
+            dependencies: ["FontLikeThing"]
+        ),
+        .testTarget(
+            name: "FontLikeThingTests",
+            dependencies: ["FontLikeThing"]
+        ),
     ]
 )
