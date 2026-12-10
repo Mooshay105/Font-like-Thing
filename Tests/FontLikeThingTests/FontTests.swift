@@ -124,6 +124,14 @@ final class FontTests: XCTestCase {
         XCTAssertTrue(svg.contains("width=\"332\""))
     }
 
+    func testLoadsFromDataSlice() throws {
+        let fileData: Data = try Data(contentsOf: FontTests.repositoryRoot.appendingPathComponent("ComicNeue-Italic.ttf"))
+        let padded: Data = Data([1, 2, 3]) + fileData
+        let font: Font = try Font(data: padded[3...])
+        XCTAssertEqual(font.fullName, "Comic Neue Italic")
+        XCTAssertEqual(font.outline(for: "O").contours.count, 2)
+    }
+
     func testRejectsNonFontData() {
         XCTAssertThrowsError(try Font(data: Data("not a font at all".utf8))) { (error: Error) in
             XCTAssertEqual(error as? FontError, .unsupportedFormat("scaler type 'not ' is not TrueType"))

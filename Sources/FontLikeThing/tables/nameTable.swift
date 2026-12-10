@@ -51,7 +51,8 @@ class nameTable {
             guard end <= rawData.count else { continue }
             let bytes: Data = rawData.subdata(in: start..<end)
             let isUnicode: Bool = record.platformID == 0 || record.platformID == 3
-            if isUnicode {
+            let isEnglishWindows: Bool = record.platformID == 3 && record.languageID == 0x0409
+            if isUnicode && (self.names[record.nameID] == nil || isEnglishWindows) {
                 if let string: String = String(data: bytes, encoding: .utf16BigEndian) {
                     self.names[record.nameID] = string
                 }

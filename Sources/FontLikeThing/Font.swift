@@ -68,6 +68,7 @@ public final class Font {
     }
 
     public init(data: Data) throws {
+        let data: Data = Data(data)
         guard data.count >= 12 else { throw FontError.unsupportedFormat("file is too small to be a font") }
         let header: FontHeader = FontHeader(rawData: data)
         let scalerType: UInt32 = header.getScalerType()
